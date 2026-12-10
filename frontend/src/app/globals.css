@@ -18,8 +18,10 @@
   --color-pine: #234b3a;
   --color-pine-wash: #e8f0ec;
 
-  --font-serif: var(--font-cormorant), "Cormorant Garamond", "Palatino Linotype", Georgia, serif;
-  --font-sans: var(--font-jakarta), "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-cormorant: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --font-jakarta: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: var(--font-cormorant);
+  --font-sans: var(--font-jakarta);
 }
 
 @layer base {
