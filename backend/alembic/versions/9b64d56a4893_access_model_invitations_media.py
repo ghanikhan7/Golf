@@ -96,13 +96,13 @@ def upgrade() -> None:
 
     with op.batch_alter_table('group_memberships', schema=None) as batch_op:
         batch_op.add_column(sa.Column('group_role', sa.String(length=32), server_default='invited_golfer', nullable=False))
-        batch_op.add_column(sa.Column('can_manage_admins', sa.Boolean(), server_default=sa.text('0'), nullable=False))
+        batch_op.add_column(sa.Column('can_manage_admins', sa.Boolean(), server_default=sa.false(), nullable=False))
         batch_op.add_column(sa.Column('revoked_at', sa.DateTime(timezone=True), nullable=True))
 
     with op.batch_alter_table('groups', schema=None) as batch_op:
         batch_op.add_column(sa.Column('profile_image_url', sa.String(length=500), nullable=True))
         batch_op.add_column(sa.Column('cover_image_url', sa.String(length=500), nullable=True))
-        batch_op.add_column(sa.Column('allow_admins_manage_admins', sa.Boolean(), server_default=sa.text('0'), nullable=False))
+        batch_op.add_column(sa.Column('allow_admins_manage_admins', sa.Boolean(), server_default=sa.false(), nullable=False))
 
     with op.batch_alter_table('trips', schema=None) as batch_op:
         batch_op.add_column(sa.Column('cover_image_url', sa.String(length=500), nullable=True))
