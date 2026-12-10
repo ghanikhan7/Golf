@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     APP_ENV: str = "development"
     API_V1_PREFIX: str = "/api/v1"
     DATABASE_URL: str = "sqlite:///./squeez_golf.db"
-    CORS_ORIGINS: str = "http://localhost:3000,http://127.0.0.1:3000"
+    CORS_ORIGINS: str = "http://localhost:3000,http://127.0.0.1:3000,https://golf-snowy-xi.vercel.app"
 
     # Authentication & Demo Guardrails
     JWT_SECRET_KEY: str = "squeez-prototype-dev-secret-change-in-production"
@@ -29,7 +29,11 @@ class Settings(BaseSettings):
     @property
     def cors_origins_list(self) -> list[str]:
         """Return parsed list of allowed CORS origin URLs."""
-        return [origin.strip() for origin in self.CORS_ORIGINS.split(",") if origin.strip()]
+        return [
+            origin.strip().rstrip("/")
+            for origin in self.CORS_ORIGINS.split(",")
+            if origin.strip()
+        ]
 
     @property
     def database_backend(self) -> str:
