@@ -4,7 +4,7 @@ from io import BytesIO
 from pathlib import Path
 import uuid
 
-from fastapi import APIRouter, Depends, File, Form, Query, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Query, Response, UploadFile
 from fastapi.responses import FileResponse
 from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel
@@ -22,11 +22,14 @@ from app.core.group_auth import (
 )
 from app.core.security import decode_access_token, get_current_user, get_optional_user
 from app.models import Group, MediaAsset, Trip, User
+from app.modules.media.storage import (
+    UPLOAD_DIR,
+    delete_media_object,
+    read_media_bytes,
+    store_media_bytes,
+)
 
 router = APIRouter(tags=["media"])
-
-UPLOAD_DIR = Path(__file__).resolve().parents[3] / "storage" / "uploads"
-UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 ALLOWED_MIME_TYPES = {
     "image/jpeg": ".jpg",
@@ -122,14 +125,13 @@ async def upload_group_media(
 
     raw, content_type, ext = await _read_and_validate_image(file)
     storage_name = f"{uuid.uuid4().hex}{ext}"
-    dest = UPLOAD_DIR / storage_name
-    dest.write_bytes(raw)
+    storage_ref = store_media_bytes(storage_name, raw, content_type)
 
     asset = MediaAsset(
         group_id=group.id,
         trip_id=trip.id if trip else None,
         asset_kind=asset_kind,
-        storage_filename=storage_name,
+        storage_filename=storage_ref,
         original_filename=file.filename or storage_name,
         content_type=content_type,
         file_size_bytes=len(raw),
@@ -212,14 +214,13 @@ async def replace_media_file(
     group, _, _ = require_group_admin_or_owner(db, asset.group_id, current_user)
 
     raw, content_type, ext = await _read_and_validate_image(file)
-    old_path = UPLOAD_DIR / asset.storage_filename
+    old_storage_ref = asset.storage_filename
 
     new_name = f"{uuid.uuid4().hex}{ext}"
-    (UPLOAD_DIR / new_name).write_bytes(raw)
-    if old_path.exists():
-        old_path.unlink(missing_ok=True)
+    new_storage_ref = store_media_bytes(new_name, raw, content_type)
+    delete_media_object(old_storage_ref)
 
-    asset.storage_filename = new_name
+    asset.storage_filename = new_storage_ref
     asset.original_filename = file.filename or new_name
     asset.content_type = content_type
     asset.file_size_bytes = len(raw)
@@ -263,7 +264,7 @@ def delete_media_asset(
         if trip and trip.cover_image_url == asset_url:
             trip.cover_image_url = None
 
-    disk_path = UPLOAD_DIR / asset.storage_filename
+    old_storage_ref = asset.storage_filename
     db.delete(asset)
     record_audit_event(
         db,
@@ -276,8 +277,7 @@ def delete_media_asset(
         trip_id=asset.trip_id,
     )
     db.commit()
-    if disk_path.exists():
-        disk_path.unlink(missing_ok=True)
+    delete_media_object(old_storage_ref)
     return {"deleted": True}
 
 
@@ -324,7 +324,7 @@ def serve_authorized_media(
     invite_token: str | None = Query(default=None),
     header_user: User | None = Depends(get_optional_user),
     db: Session = Depends(get_db),
-) -> FileResponse:
+) -> Response:
     """Stream uploaded image strictly to authorized group members or active invitation holders."""
     asset = db.get(MediaAsset, asset_id)
     if not asset:
@@ -355,12 +355,21 @@ def serve_authorized_media(
     if not authorized:
         raise AppError("MEDIA_FORBIDDEN", "Not authorized to view this private group image.", 403)
 
-    file_path = UPLOAD_DIR / asset.storage_filename
-    if not file_path.exists():
-        raise AppError("MEDIA_MISSING", "Image file missing on storage.", 404)
-
-    return FileResponse(
-        path=file_path,
-        media_type=asset.content_type,
-        headers={"Cache-Control": "private, max-age=300"},
+    raw_bytes, file_path = read_media_bytes(
+        asset_id=asset.id,
+        storage_filename=asset.storage_filename,
+        original_filename=asset.original_filename,
     )
+    if raw_bytes is not None:
+        return Response(
+            content=raw_bytes,
+            media_type=asset.content_type,
+            headers={"Cache-Control": "private, max-age=300"},
+        )
+    if file_path is not None:
+        return FileResponse(
+            path=file_path,
+            media_type=asset.content_type,
+            headers={"Cache-Control": "private, max-age=300"},
+        )
+    raise AppError("MEDIA_MISSING", "Image file missing on storage.", 404)

@@ -31,6 +31,13 @@ class Settings(BaseSettings):
     AI_RPM_LIMIT_PER_USER: int = 5
     AI_TIMEOUT_SECONDS: float = 25.0
 
+    # Persistent Media Object Storage (Cloudflare R2 — optional; falls back to local/demo storage)
+    R2_ACCOUNT_ID: str = ""
+    R2_ACCESS_KEY_ID: str = ""
+    R2_SECRET_ACCESS_KEY: str = ""
+    R2_BUCKET_NAME: str = ""
+    R2_PUBLIC_URL: str = ""  # Optional public custom domain or r2.dev base URL
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
