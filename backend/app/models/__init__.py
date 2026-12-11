@@ -1,6 +1,7 @@
 """Domain model registry exporting Base, all ORM entities, and enums."""
 
 from app.core.database import Base
+from app.models.ai import AIUsageLog, GolferPreferenceItem
 from app.models.audit import AuditEvent
 from app.models.base import (
     AllocationMethod,
@@ -39,6 +40,7 @@ from app.models.trip import Trip
 from app.models.user import User
 
 __all__ = [
+    "AIUsageLog",
     "AllocationMethod",
     "AuditEvent",
     "Base",
@@ -49,6 +51,7 @@ __all__ = [
     "DecisionStatus",
     "FinancialReconciliation",
     "GolfRound",
+    "GolferPreferenceItem",
     "Group",
     "GroupAnnouncement",
     "GroupMembership",

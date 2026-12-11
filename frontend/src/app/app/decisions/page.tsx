@@ -30,6 +30,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Modal } from "@/components/ui/Modal";
 import { Tabs } from "@/components/ui/Tabs";
 import { useToast } from "@/components/ui/ToastProvider";
+import { AIDecisionSummaryCard } from "@/components/ai/AIDecisionSummaryCard";
 
 const STRUCTURED_REASONS = [
   "price",
@@ -942,9 +943,20 @@ export default function DecisionsWorkspacePage() {
             )
           ) : null}
 
-          {/* TAB 3: Results, Privacy-Filtered Notes, and Final DecisionRecord */}
+          {/* TAB 3: Results, Privacy-Filtered Notes, and Final Summary */}
           {activeTab === "results" ? (
             <div className="space-y-6">
+              {!isGuest ? (
+                <AIDecisionSummaryCard
+                  decisionId={activeDecision.id}
+                  canViewOrganizerBrief={isOrganizer}
+                  onApplyRationale={(draft) => {
+                    setFinalizeRationale(draft);
+                    setFinalizeOpen(true);
+                    pushToast("info", "Draft rationale loaded", "Review and edit before finalizing.");
+                  }}
+                />
+              ) : null}
               <div className="grid gap-6 lg:grid-cols-3">
                 <Card className="lg:col-span-2">
                   <CardHeader>

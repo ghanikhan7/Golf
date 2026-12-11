@@ -68,3 +68,17 @@ def register_exception_handlers(app: FastAPI) -> None:
                 exc.errors(),
             ),
         )
+
+    @app.exception_handler(Exception)
+    async def handle_unexpected_error(
+        _request: Request,
+        exc: Exception,
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=500,
+            content=error_payload(
+                "INTERNAL_SERVER_ERROR",
+                "An unexpected server error occurred. Please try again.",
+                {"type": type(exc).__name__},
+            ),
+        )

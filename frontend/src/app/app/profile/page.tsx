@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card";
 import { useToast } from "@/components/ui/ToastProvider";
+import { GolferPreferencesManager } from "@/components/ai/GolferPreferencesManager";
 
 export default function ProfilePage() {
   const { user, refreshUser } = useAuth();
@@ -188,6 +189,8 @@ export default function ProfilePage() {
           </form>
         </CardContent>
       </Card>
+
+      <GolferPreferencesManager consentEnabled={consent} />
     </div>
   );
 }

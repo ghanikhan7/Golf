@@ -10,6 +10,7 @@ from app.core.config import get_settings
 from app.core.database import SessionLocal, init_db
 from app.core.errors import register_exception_handlers
 from app.core.seed import seed_demo_data
+from app.modules.ai.router import router as ai_router
 from app.modules.auth import router as auth_router
 from app.modules.close import router as close_router
 from app.modules.commit import router as commit_router
@@ -61,6 +62,7 @@ def create_app() -> FastAPI:
     for module_router in (
         health_router,
         auth_router,
+        ai_router,
         groups_router,
         invitations_router,
         media_router,

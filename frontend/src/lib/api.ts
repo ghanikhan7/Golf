@@ -1195,4 +1195,136 @@ export const api = {
       method: "PATCH",
       body: JSON.stringify({ status, resolution_note: resolutionNote }),
     }),
+
+  // Grounded AI (BR-15, DEC-011, DEC-012, MEM-002)
+  getAIStatus: () =>
+    apiRequest<{
+      enabled: boolean;
+      available: boolean;
+      provider: string;
+      model: string;
+      demo_expires_at: string | null;
+      is_expired: boolean;
+      daily_limit_global: number;
+      daily_used_global: number;
+      daily_limit_user: number;
+      daily_used_user: number;
+      reason: string | null;
+    }>("/api/v1/ai/status"),
+  generateAIDecisionSummary: (decisionId: string, audience: "group" | "organizer" = "group") =>
+    apiRequest<{
+      decision_id: string;
+      audience: "group" | "organizer";
+      provider: string;
+      model: string;
+      decision_result: string;
+      participation_summary: string;
+      strongest_reasons: string[];
+      trade_offs: string[];
+      blockers: string[];
+      organizer_rationale_draft: string;
+      private_notes_included: boolean;
+      ai_modified_official_data: false;
+      disclaimer: string;
+    }>(`/api/v1/ai/decisions/${decisionId}/summary`, {
+      method: "POST",
+      body: JSON.stringify({ audience }),
+    }, 30000),
+  askAITripAssistant: (tripId: string, question: string) =>
+    apiRequest<{
+      trip_id: string;
+      provider: string;
+      model: string;
+      answer: string;
+      recommendations: string[];
+      trade_offs: string[];
+      missing_information: string[];
+      tools_used: string[];
+      ai_modified_official_data: false;
+      disclaimer: string;
+    }>(`/api/v1/ai/trips/${tripId}/assistant`, {
+      method: "POST",
+      body: JSON.stringify({ question }),
+    }, 30000),
+  generateAIGroundedRecap: (tripId: string) =>
+    apiRequest<{
+      trip_id: string;
+      provider: string;
+      model: string;
+      requires_human_approval: true;
+      ai_modified_official_data: false;
+      draft_title: string;
+      draft_body: string;
+      fact_citations: Array<{ fact_id: string; category: string; statement: string }>;
+      disclaimer: string;
+    }>(`/api/v1/ai/trips/${tripId}/recap-draft`, { method: "POST" }, 30000),
+  listMyPreferences: () =>
+    apiRequest<
+      Array<{
+        id: string;
+        category: string;
+        label: string;
+        value: string;
+        source_type: string;
+        source_trip_id: string | null;
+        status: string;
+        created_at: string;
+        updated_at: string;
+      }>
+    >("/api/v1/ai/preferences"),
+  createMyPreference: (payload: { category: string; label: string; value: string }) =>
+    apiRequest<{
+      id: string;
+      category: string;
+      label: string;
+      value: string;
+      source_type: string;
+      source_trip_id: string | null;
+      status: string;
+      created_at: string;
+      updated_at: string;
+    }>("/api/v1/ai/preferences", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  extractMyPreferences: () =>
+    apiRequest<{
+      extracted_count: number;
+      provider: string;
+      model: string;
+      items: Array<{
+        id: string;
+        category: string;
+        label: string;
+        value: string;
+        source_type: string;
+        source_trip_id: string | null;
+        status: string;
+        created_at: string;
+        updated_at: string;
+      }>;
+      disclaimer: string;
+    }>("/api/v1/ai/preferences/extract", { method: "POST" }, 30000),
+  updateMyPreference: (
+    prefId: string,
+    payload: { label?: string; value?: string; status?: "active" | "suppressed" },
+  ) =>
+    apiRequest<{
+      id: string;
+      category: string;
+      label: string;
+      value: string;
+      source_type: string;
+      source_trip_id: string | null;
+      status: string;
+      created_at: string;
+      updated_at: string;
+    }>(`/api/v1/ai/preferences/${prefId}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+  deleteMyPreference: (prefId: string) =>
+    apiRequest<{ deleted: boolean }>(`/api/v1/ai/preferences/${prefId}`, {
+      method: "DELETE",
+    }),
 };

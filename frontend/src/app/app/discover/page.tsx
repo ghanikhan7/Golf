@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Modal } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/ToastProvider";
+import { AITripAssistantPanel } from "@/components/ai/AITripAssistantPanel";
 
 interface InventoryPackage {
   id: string;
@@ -360,6 +361,11 @@ export default function DiscoverDifferentiationPage() {
           </Link>
         </div>
       </div>
+
+      {/* AI Trip Planning Assistant (Owner / Admin only) */}
+      {canManageShortlist && selectedTripId && selectedTrip ? (
+        <AITripAssistantPanel tripId={selectedTripId} tripTitle={selectedTrip.title} />
+      ) : null}
 
       {/* Filters */}
       <div className="flex flex-wrap items-center justify-between gap-3">

@@ -20,6 +20,17 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 720
     DEMO_AUTH_ENABLED: bool = True
 
+    # AI Integration (Zero-cost Google Gemini AI Studio Free Tier + Guardrails)
+    AI_ENABLED: bool = False
+    AI_PROVIDER: str = "gemini"
+    AI_MODEL: str = "gemini-3.1-flash-lite"
+    GEMINI_API_KEY: str = ""
+    AI_DEMO_EXPIRES_AT: str = ""  # ISO-8601 UTC timestamp (e.g. 2026-12-13T23:59:59Z)
+    AI_DAILY_LIMIT_GLOBAL: int = 120
+    AI_DAILY_LIMIT_PER_USER: int = 25
+    AI_RPM_LIMIT_PER_USER: int = 5
+    AI_TIMEOUT_SECONDS: float = 25.0
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

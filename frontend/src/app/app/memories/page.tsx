@@ -69,6 +69,7 @@ export default function MemoriesAndClosePage() {
     approved: boolean;
     approvedBy?: string | null;
     approvedAt?: string | null;
+    factCitations?: Array<{ fact_id: string; category: string; statement: string }>;
   } | null>(null);
   const [approvingRecap, setApprovingRecap] = useState(false);
   const [closing, setClosing] = useState(false);
@@ -302,19 +303,26 @@ export default function MemoriesAndClosePage() {
   const handleDraftRecap = async () => {
     if (!selectedTripId) return;
     try {
-      const res = await api.generateRecapDraft(selectedTripId);
+      const aiRes = await api.generateAIGroundedRecap(selectedTripId);
       setRecapDraft({
-        title: res.draft_title,
-        body: res.draft_body,
+        title: aiRes.draft_title,
+        body: aiRes.draft_body,
         approved: false,
+        factCitations: aiRes.fact_citations,
       });
       pushToast(
         "info",
-        "Grounded Recap Draft Ready",
-        "Review and approve this draft before publishing to the group.",
+        "Grounded AI Recap Draft Ready",
+        "Every result traces to stored facts. Review and approve before publishing.",
       );
     } catch (err) {
-      pushToast("error", "Draft failed", err instanceof ApiClientError ? err.message : undefined);
+      // If AI is disabled, expired, or quota-exhausted, clearly report the guardrail error
+      // rather than silently inventing a fake AI response.
+      pushToast(
+        "error",
+        "AI Recap Unavailable",
+        err instanceof ApiClientError ? err.message : "Could not generate grounded AI recap.",
+      );
     }
   };
 
@@ -721,6 +729,23 @@ export default function MemoriesAndClosePage() {
                   }
                   className="w-full rounded-xl border border-[#D8CEBE] bg-[#F7F4EE] p-4 text-xs leading-relaxed"
                 />
+                {recapDraft.factCitations && recapDraft.factCitations.length > 0 ? (
+                  <div className="rounded-xl border border-[#DFCFA9] bg-[#F3ECDC]/50 p-3.5 text-xs">
+                    <p className="font-semibold text-[#0B1628]">
+                      Verified Stored Fact Citations ({recapDraft.factCitations.length})
+                    </p>
+                    <ul className="mt-1.5 space-y-1 text-[#526072]">
+                      {recapDraft.factCitations.map((fc) => (
+                        <li key={fc.fact_id}>
+                          <span className="font-semibold text-[#234B3A] uppercase">
+                            [{fc.category}]
+                          </span>{" "}
+                          {fc.statement}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
                 {canManageRecaps ? (
                   <div className="flex justify-end">
                     <Button
